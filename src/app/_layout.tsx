@@ -1,0 +1,33 @@
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+
+import { LibraryProvider } from '../state/LibraryProvider';
+import { useTheme } from '../ui/theme';
+
+function Navigator() {
+  const theme = useTheme();
+  return (
+    <>
+      <StatusBar style={theme.dark ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: theme.background },
+          headerTintColor: theme.text,
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: theme.background },
+        }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="law/[id]" options={{ title: '' }} />
+        <Stack.Screen name="reader/[id]" options={{ title: '' }} />
+      </Stack>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <LibraryProvider>
+      <Navigator />
+    </LibraryProvider>
+  );
+}

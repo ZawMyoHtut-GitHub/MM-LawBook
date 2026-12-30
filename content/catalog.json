@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28T15:14:33.624Z",
+  "categories": [
+    {
+      "id": "constitution",
+      "nameMm": "ဖွဲ့စည်းပုံ",
+      "icon": "library"
+    },
+    {
+      "id": "criminal",
+      "nameMm": "ရာဇဝတ်",
+      "icon": "shield-checkmark"
+    },
+    {
+      "id": "civil",
+      "nameMm": "တရားမ",
+      "icon": "people"
+    },
+    {
+      "id": "business",
+      "nameMm": "စီးပွားရေး",
+      "icon": "briefcase"
+    },
+    {
+      "id": "labour",
+      "nameMm": "အလုပ်သမား",
+      "icon": "construct"
+    },
+    {
+      "id": "land",
+      "nameMm": "မြေယာ",
+      "icon": "leaf"
+    },
+    {
+      "id": "other",
+      "nameMm": "အခြား",
+      "icon": "folder-open"
+    }
+  ],
+  "laws": [
+    {
+      "id": "sample-one",
+      "titleMm": "နမူနာ ဥပဒေ (၁)",
+      "titleEn": "Sample Law One",
+      "categoryId": "civil",
+      "year": 2026,
+      "lawNumber": "",
+      "url": "pdf/sample-one.v1.pdf",
+      "sizeBytes": 2419,
+      "md5": "1a017f8136a940c53dce75b270c7bc14",
+      "version": 1,
+      "isSample": true
+    },
+    {
+      "id": "sample-two",
+      "titleMm": "နမူနာ ဥပဒေ (၂)",
+      "titleEn": "Sample Law Two",
+      "categoryId": "business",
+      "year": 2026,
+      "lawNumber": "",
+      "url": "pdf/sample-two.v1.pdf",
+      "sizeBytes": 1366,
+      "md5": "911fa0c579a40dba308e6958d9e51db5",
+      "version": 1,
+      "isSample": true
+    }
+  ]
+}
