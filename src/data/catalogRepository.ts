@@ -33,3 +33,10 @@ export async function fetchCatalog(): Promise<Catalog> {
     clearTimeout(timer);
   }
 }
+
+/** Keeps a catalog this device has just published, before the public copy catches up. */
+export async function cacheCatalog(document: unknown): Promise<Catalog> {
+  const catalog = parseCatalog(document, CATALOG_URL);
+  await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(document));
+  return catalog;
+}

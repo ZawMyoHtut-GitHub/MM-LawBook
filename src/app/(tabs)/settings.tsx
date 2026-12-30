@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Alert, ScrollView, View } from 'react-native';
 
 import { formatBytes } from '../../domain/format';
@@ -46,6 +47,7 @@ export default function Settings() {
       {offline ? <AppText muted>ချိတ်ဆက်၍ မရသေးပါ။</AppText> : null}
       <AppText muted>ဒေါင်းထားသည် - {formatBytes(totalDownloadedBytes(user))}</AppText>
       {ids.length > 0 ? <Button label="အားလုံး ဖျက်မည်" icon="trash" variant="danger" onPress={confirmClear} /> : null}
+      <Button label="ဥပဒေ တင်ရန် (Admin)" icon="cloud-upload" variant="outline" onPress={() => router.push('/admin')} />
       <AppText muted size="small">
         ဤ app သည် အစိုးရ၏ တရားဝင် app မဟုတ်ပါ။ တရားရေးကိစ္စများအတွက် ပြန်တမ်းပါ မူရင်းဥပဒေနှင့် တိုက်ဆိုင်စစ်ဆေးပါ။
       </AppText>

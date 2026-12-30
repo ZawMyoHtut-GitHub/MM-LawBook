@@ -2,6 +2,7 @@ import { parseCatalog, resolvePdfUrl } from '../src/domain/catalog';
 import { downloadStatus, emptyUserData, isDownloadValid, upsertBookmark } from '../src/domain/library';
 import { filterLaws } from '../src/domain/search';
 import { parseUserData } from '../src/domain/userData';
+import { formError, publicFileUrl, upsertLaw } from '../src/domain/upload';
 import bundled from '../content/catalog.json';
 
 const base = 'https://example.com/content/catalog.json';
@@ -58,4 +59,26 @@ test('keeps one bookmark per page and round-trips user data', () => {
   expect(data.bookmarks).toEqual([{ ...mark, id: '2', note: 'y' }]);
   expect(parseUserData(JSON.stringify(data))).toEqual(data);
   expect(parseUserData('broken')).toBeNull();
+});
+
+const form = { titleMm: ' ဥပဒေ ', titleEn: '', categoryId: 'civil', year: '၂၀၁၆', lawNumber: '' };
+const pdf = { url: 'https://f001.backblazeb2.com/file/b/a.pdf', sizeBytes: 10, md5: 'b'.repeat(32) };
+
+test('publishing adds or replaces one law and keeps the others', () => {
+  const before = { ...doc([entry, { ...entry, id: 'keep' }]), note: 'x' };
+  const after = upsertLaw(before, 'a', form, pdf, 'now');
+  const parsed = parseCatalog(after, base);
+  expect(parsed.laws.map((l) => l.id)).toEqual(['keep', 'a']);
+  expect(parsed.laws[1]).toMatchObject({ version: 3, year: 2016, titleMm: 'ဥပဒေ', url: pdf.url });
+  expect(after.note).toBe('x');
+  expect(parseCatalog(upsertLaw(after, 'a', form, pdf, 'later'), base).laws[1]?.version).toBe(3);
+  expect(parseCatalog(upsertLaw(before, 'new', form, pdf, 'now'), base).laws[2]?.version).toBe(1);
+  expect(() => upsertLaw({}, 'a', form, pdf, 'now')).toThrow();
+});
+
+test('validates the upload form and builds public links', () => {
+  expect(formError(form)).toBeNull();
+  expect(formError({ ...form, year: '16' })).not.toBeNull();
+  expect(formError({ ...form, titleMm: ' ' })).not.toBeNull();
+  expect(publicFileUrl('https://h', 'b', 'laws/a b.pdf')).toBe('https://h/file/b/laws/a%20b.pdf');
 });

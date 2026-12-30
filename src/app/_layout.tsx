@@ -19,6 +19,7 @@ function Navigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="law/[id]" options={{ title: '' }} />
         <Stack.Screen name="reader/[id]" options={{ title: '' }} />
+        <Stack.Screen name="admin" options={{ title: 'ဥပဒေ တင်ရန်' }} />
       </Stack>
     </>
   );

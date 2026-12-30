@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 
-import { fetchCatalog, loadLocalCatalog } from '../data/catalogRepository';
+import { cacheCatalog, fetchCatalog, loadLocalCatalog } from '../data/catalogRepository';
 import { downloadPdf, hasPdf, localPdfUri, removePdf, sharePdf } from '../data/fileStore';
 import { loadUserData, saveUserData } from '../data/userStore';
 import { removeBookmark, saveProgress, toggleFavorite, upsertBookmark } from '../domain/library';
@@ -15,6 +15,7 @@ type Library = {
   refreshing: boolean;
   offline: boolean;
   refresh: () => Promise<void>;
+  adoptCatalog: (document: unknown) => Promise<void>;
   download: (law: Law) => Promise<void>;
   cancel: (lawId: string) => void;
   remove: (lawId: string) => void;
@@ -65,6 +66,8 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       setRefreshing(false);
     }
   }, []);
+
+  const adoptCatalog = useCallback(async (document: unknown) => setCatalog(await cacheCatalog(document)), []);
 
   useEffect(() => {
     void (async () => {
@@ -133,6 +136,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       refreshing,
       offline,
       refresh,
+      adoptCatalog,
       download,
       cancel,
       remove: (lawId) => {
@@ -164,7 +168,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       deleteBookmark: (id) => update((d) => removeBookmark(d, id)),
       setTheme: (theme) => update((d) => ({ ...d, theme })),
     };
-  }, [catalog, user, active, refreshing, offline, refresh, download, cancel, update]);
+  }, [catalog, user, active, refreshing, offline, refresh, download, cancel, update, adoptCatalog]);
 
   if (failed) throw new Error('Saved data could not be read. Restart the app.');
   return value ? <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider> : null;
