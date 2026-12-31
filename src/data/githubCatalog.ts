@@ -1,4 +1,5 @@
 import bundled from '../../content/catalog.json';
+import { AppError } from '../domain/errors';
 import { isRecord, isText } from '../domain/guards';
 import { CATALOG_PATH, LAWS_REPO } from './config';
 
@@ -16,8 +17,8 @@ const decodeBase64 = (data: string): string =>
 /** Confirms that GitHub accepts the token and that the repository can be seen with it. */
 export async function checkToken(token: string): Promise<void> {
   const response = await fetch(REPO_URL, { headers: headers(token) });
-  if (response.status === 401) throw new Error('Token မမှန်ပါ သို့မဟုတ် သက်တမ်းကုန်ပါပြီ။');
-  if (!response.ok) throw new Error(`${LAWS_REPO} ကို မတွေ့ပါ (${response.status})။`);
+  if (response.status === 401) throw new AppError('Token မမှန်ပါ သို့မဟုတ် သက်တမ်းကုန်ပါပြီ။');
+  if (!response.ok) throw new AppError('ဖိုင်သိမ်းရာနေရာ မတွေ့ပါ။ Token ကို ထိုနေရာအတွက် ခွင့်ပြုထားမထား စစ်ပါ။');
 }
 
 /** A repository without a catalog yet starts from the empty one shipped in the app (sha is null). */
@@ -25,9 +26,9 @@ export async function readRemoteCatalog(token: string): Promise<{ document: unkn
   await checkToken(token);
   const response = await fetch(`${FILE_URL}?t=${Date.now()}`, { headers: headers(token) });
   if (response.status === 404) return { document: bundled, sha: null };
-  if (!response.ok) throw new Error(`GitHub မှ စာရင်း မဖတ်နိုင်ပါ (${response.status})။`);
+  if (!response.ok) throw new AppError('စာရင်း မဖတ်နိုင်ပါ။');
   const json: unknown = await response.json();
-  if (!isRecord(json) || !isText(json.content) || !isText(json.sha)) throw new Error('GitHub အဖြေ မမှန်ပါ။');
+  if (!isRecord(json) || !isText(json.content) || !isText(json.sha)) throw new AppError('စာရင်း မဖတ်နိုင်ပါ။');
   return { document: JSON.parse(decodeBase64(json.content)) as unknown, sha: json.sha };
 }
 
@@ -49,7 +50,7 @@ export async function writeRemoteCatalog(
   });
   if (response.status === 409) return false;
   if (!response.ok) {
-    throw new Error(`စာရင်း မသိမ်းနိုင်ပါ (${response.status})။ Token တွင် Contents: Read and write ခွင့် ရှိရပါမည်။`);
+    throw new AppError('စာရင်း မသိမ်းနိုင်ပါ။ Token တွင် Contents: Read and write ခွင့် ရှိရပါမည်။');
   }
   return true;
 }

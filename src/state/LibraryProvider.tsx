@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 import { cacheCatalog, fetchCatalog, loadLocalCatalog } from '../data/catalogRepository';
 import { downloadPdf, hasPdf, localPdfUri, removePdf, sharePdf } from '../data/fileStore';
 import { loadUserData, saveUserData } from '../data/userStore';
+import { userMessage } from '../domain/errors';
 import { removeBookmark, saveProgress, toggleFavorite, upsertBookmark } from '../domain/library';
 import type { Catalog, Law, ThemePreference, UserData } from '../domain/types';
 
@@ -113,9 +114,9 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
           },
         }));
         if (previous && previous.version !== law.version) removePdf(law.id, previous.version);
-      } catch {
+      } catch (error) {
         if (!controller.signal.aborted) {
-          Alert.alert('ဒေါင်းလုဒ် မအောင်မြင်ပါ', 'အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်ကြိုးစားပါ။');
+          Alert.alert('ဒေါင်းလုဒ် မအောင်မြင်ပါ', userMessage(error));
         }
       } finally {
         controllers.delete(law.id);

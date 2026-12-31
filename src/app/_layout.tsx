@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { LibraryProvider } from '../state/LibraryProvider';
 import { useTheme } from '../ui/theme';
@@ -27,8 +28,10 @@ function Navigator() {
 
 export default function RootLayout() {
   return (
-    <LibraryProvider>
-      <Navigator />
-    </LibraryProvider>
+    <KeyboardProvider>
+      <LibraryProvider>
+        <Navigator />
+      </LibraryProvider>
+    </KeyboardProvider>
   );
 }

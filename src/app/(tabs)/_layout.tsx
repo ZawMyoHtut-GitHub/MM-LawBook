@@ -21,6 +21,7 @@ export default function TabLayout() {
         headerShadowVisible: false,
         sceneStyle: { backgroundColor: theme.background },
         tabBarStyle: { backgroundColor: theme.card, borderTopColor: theme.border },
+        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: theme.accent,
         tabBarInactiveTintColor: theme.muted,
       }}>

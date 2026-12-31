@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Alert, ScrollView, View } from 'react-native';
+import { Alert, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { formatBytes } from '../../domain/format';
 import { totalDownloadedBytes } from '../../domain/library';
@@ -26,7 +27,10 @@ export default function Settings() {
     ]);
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+    <KeyboardAwareScrollView
+      bottomOffset={90}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{ padding: 16, gap: 12 }}>
       <AppText size="heading" bold>
         အရောင်
       </AppText>
@@ -50,9 +54,6 @@ export default function Settings() {
       {ids.length > 0 ? <Button label="အားလုံး ဖျက်မည်" icon="trash" variant="danger" onPress={confirmClear} /> : null}
       <TokenSettings />
       <Button label="ဥပဒေ တင်ရန် (Admin)" icon="cloud-upload" variant="outline" onPress={() => router.push('/admin')} />
-      <AppText muted size="small">
-        ဤ app သည် အစိုးရ၏ တရားဝင် app မဟုတ်ပါ။ တရားရေးကိစ္စများအတွက် ပြန်တမ်းပါ မူရင်းဥပဒေနှင့် တိုက်ဆိုင်စစ်ဆေးပါ။
-      </AppText>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }

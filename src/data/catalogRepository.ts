@@ -3,7 +3,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import bundled from '../../content/catalog.json';
 import { parseCatalog } from '../domain/catalog';
 import type { Catalog } from '../domain/types';
-import { CATALOG_URL } from './config';
+import { loadToken } from './adminStore';
+import { CATALOG_API_URL, CATALOG_URL } from './config';
+import { authHeaders } from './remote';
 
 const CACHE_KEY = 'mmlawbook/catalog';
 const TIMEOUT_MS = 15000;
@@ -23,7 +25,11 @@ export async function fetchCatalog(): Promise<Catalog> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const response = await fetch(CATALOG_URL, { signal: controller.signal, headers: { 'Cache-Control': 'no-cache' } });
+    const url = (await loadToken()) ? `${CATALOG_API_URL}?t=${Date.now()}` : CATALOG_URL;
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: { 'Cache-Control': 'no-cache', ...(await authHeaders(url, 'application/vnd.github.raw+json')) },
+    });
     // Nothing has been published yet: keep what the device already has.
     if (response.status === 404) return await loadLocalCatalog();
     if (!response.ok) throw new Error(`Catalog request failed: ${response.status}`);

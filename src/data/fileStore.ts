@@ -1,8 +1,11 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
+import { AppError } from '../domain/errors';
+
 import { isDownloadValid } from '../domain/library';
 import type { Law } from '../domain/types';
+import { authHeaders } from './remote';
 
 const folder = () => new Directory(Paths.document, 'laws');
 const pdfFile = (lawId: string, version: number) => new File(folder(), `${lawId}.v${version}.pdf`);
@@ -23,10 +26,11 @@ export async function downloadPdf(law: Law, signal: AbortSignal, onProgress: (ra
   try {
     await File.downloadFileAsync(law.url, part, {
       signal,
+      headers: await authHeaders(law.url, 'application/octet-stream'),
       onProgress: ({ bytesWritten }) => onProgress(Math.min(1, bytesWritten / law.sizeBytes)),
     });
     if (!isDownloadValid(law, { sizeBytes: part.size, md5: part.md5 })) {
-      throw new Error('Downloaded file failed verification');
+      throw new AppError('ဖိုင် မပြည့်စုံပါ။ ထပ်ဒေါင်းပါ။');
     }
     const target = pdfFile(law.id, law.version);
     if (target.exists) target.delete();

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 
 import { useAdmin } from '../../state/useAdmin';
+import { useLibrary } from '../../state/LibraryProvider';
 import { useTheme } from '../theme';
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -10,6 +11,7 @@ import { Button } from './Button';
 export function TokenSettings() {
   const theme = useTheme();
   const { token, busy, status, connect, disconnect } = useAdmin();
+  const { refresh } = useLibrary();
   const [input, setInput] = useState('');
 
   if (token === undefined) return null;
@@ -17,7 +19,7 @@ export function TokenSettings() {
   return (
     <View style={{ gap: 8 }}>
       <AppText size="heading" bold>
-        GitHub token (Admin)
+        GitHub token
       </AppText>
       {token === null ? (
         <>
@@ -43,7 +45,7 @@ export function TokenSettings() {
             label={busy ? 'စစ်ဆေးနေသည်…' : 'သိမ်းမည်'}
             icon="key"
             onPress={() => {
-              if (!busy) void connect(input);
+              if (!busy) void connect(input).then(refresh);
             }}
           />
         </>
