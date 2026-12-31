@@ -14,19 +14,11 @@ GitHub → **Actions** → **Android APK** → နောက်ဆုံး run �
 (Debug key ဖြင့် sign ထားသဖြင့် စမ်းသပ်ရန်သာ။ Play Store တင်ရန် ကိုယ်ပိုင် key လိုသည်။)
 
 ## App ထဲမှ ဥပဒေတင်ရန် (Admin)
-ဆက်တင် → **ဥပဒေ တင်ရန် (Admin)**။ တစ်ကြိမ်သာ ထည့်ရန် -
-- **B2 keyID / applicationKey** – Backblaze → Application Keys → Add a New Application Key → public bucket **တစ်ခုတည်း**, Read and Write
-- **GitHub token** – Settings → Developer settings → Fine-grained tokens → repo `MM-LawBook` တစ်ခုတည်း, **Contents: Read and write**
+ဆက်တင် → **ဥပဒေ တင်ရန် (Admin)**။ တစ်ကြိမ်သာ **GitHub token** ထည့်ရန် -
+GitHub → Settings → Developer settings → Fine-grained tokens → repo `MM-LawBook` တစ်ခုတည်း, **Contents: Read and write**
 
 ထို့နောက် PDF ရွေး (25 MB အထိ) → အချက်အလက်ဖြည့် → **တင်မည်**။
-ဖုန်းပျောက်လျှင် key နှစ်ခုလုံးကို ချက်ချင်း ဖျက်ပါ။
-
-## Backblaze B2 မှ ဥပဒေထည့်ရန် (ဖုန်းဖြင့် ရသည်)
-1. B2 **public** bucket ထဲ PDF upload လုပ်ပြီး ဖိုင်၏ **Friendly URL** ကို copy ကူးပါ။
-2. GitHub → **Actions** → **Add law** → **Run workflow** → link နှင့် အချက်အလက် ဖြည့်ပါ။
-3. အောင်မြင်ပြီးလျှင် app ကို refresh လုပ်ပါ။
-
-ဖိုင်အသစ်ဖြင့် ပြင်လိုလျှင် B2 တွင် တင်ပြီး `id` တူတူဖြင့် ပြန် run ပါ။
+PDF များကို `laws` Release တွင် သိမ်းပါသည်။ ဖုန်းပျောက်လျှင် token ကို ချက်ချင်း ဖျက်ပါ။
 
 ## ဥပဒေ PDF ထည့်ရန် (ကွန်ပျူတာဖြင့်၊ GitHub repo ထဲသိမ်းရန်)
 ```bash

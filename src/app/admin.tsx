@@ -46,23 +46,21 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
 
 export default function Admin() {
   const { catalog } = useLibrary();
-  const { keys, picked, busy, ratio, status, connect, disconnect, pick, publish } = useAdmin();
-  const [login, setLogin] = useState({ b2KeyId: '', b2Key: '', githubToken: '' });
+  const { token, picked, busy, ratio, status, connect, disconnect, pick, publish } = useAdmin();
+  const [input, setInput] = useState('');
   const [form, setForm] = useState<UploadForm>(emptyForm);
   const [existingId, setExistingId] = useState<string | null>(null);
   const set = (field: keyof UploadForm) => (text: string) => setForm((f) => ({ ...f, [field]: text }));
 
-  if (keys === undefined) return null;
+  if (token === undefined) return null;
 
   return (
     <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-      {keys === null ? (
+      {token === null ? (
         <>
           <AppText muted>စာရင်းသွင်းသူ (Admin) အတွက်သာ။ တစ်ကြိမ်ထည့်ရုံဖြင့် ဖုန်းထဲတွင် လုံခြုံစွာ သိမ်းပါမည်။</AppText>
-          <Field label="B2 keyID" value={login.b2KeyId} onChange={(b2KeyId) => setLogin((l) => ({ ...l, b2KeyId }))} />
-          <Field label="B2 applicationKey" secret value={login.b2Key} onChange={(b2Key) => setLogin((l) => ({ ...l, b2Key }))} />
-          <Field label="GitHub token" secret value={login.githubToken} onChange={(githubToken) => setLogin((l) => ({ ...l, githubToken }))} />
-          {busy ? <AppText muted>စစ်ဆေးနေသည်…</AppText> : <Button label="ချိတ်ဆက်မည်" icon="key" onPress={() => void connect(login)} />}
+          <Field label="GitHub token" secret value={input} onChange={setInput} />
+          {busy ? <AppText muted>စစ်ဆေးနေသည်…</AppText> : <Button label="ချိတ်ဆက်မည်" icon="key" onPress={() => void connect(input)} />}
         </>
       ) : (
         <>
@@ -101,7 +99,7 @@ export default function Admin() {
 
       {status ? <AppText>{status}</AppText> : null}
 
-      {keys ? (
+      {token ? (
         <>
           <AppText size="heading" bold>
             တင်ပြီးသားကို ဖိုင်အသစ်ဖြင့် ပြင်ရန်
@@ -130,7 +128,11 @@ export default function Admin() {
               />
             ))}
           </View>
-          <Button label="Key များ ဖျက်ပြီး ထွက်မည်" icon="log-out" variant="danger" onPress={() => !busy && void disconnect()} />
+          <Button label="Token ဖျက်ပြီး ထွက်မည်" icon="log-out" variant="danger" onPress={() => {
+            if (busy) return;
+            setInput('');
+            void disconnect();
+          }} />
         </>
       ) : null}
     </ScrollView>

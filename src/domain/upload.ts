@@ -16,11 +16,6 @@ export function formError(form: UploadForm): string | null {
 export const toAsciiDigits = (text: string): string =>
   text.replace(/[၀-၉]/g, (digit) => String('၀၁၂၃၄၅၆၇၈၉'.indexOf(digit)));
 
-export const publicFileUrl = (downloadUrl: string, bucketName: string, fileName: string): string =>
-  `${downloadUrl}/file/${encodeURIComponent(bucketName)}/${encodeFileName(fileName)}`;
-
-export const encodeFileName = (fileName: string): string => fileName.split('/').map(encodeURIComponent).join('/');
-
 /**
  * Adds a law to the raw catalog document, or replaces the one with the same id.
  * Other entries and unknown fields are kept exactly as they are.

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 
-import { type AdminKeys, clearAdminKeys, loadAdminKeys, saveAdminKeys } from '../data/adminStore';
-import { authorizeB2, isPubliclyReadable, uploadToB2 } from '../data/b2';
+import { clearToken, loadToken, saveToken } from '../data/adminStore';
 import { readRemoteCatalog, writeRemoteCatalog } from '../data/githubCatalog';
+import { uploadPdfAsset } from '../data/githubRelease';
 import { type PickedPdf, pickPdf } from '../data/pdfPicker';
-import { formError, publicFileUrl, type UploadForm, upsertLaw } from '../domain/upload';
+import { formError, type UploadForm, upsertLaw } from '../domain/upload';
 import { useLibrary } from './LibraryProvider';
 
 const message = (error: unknown): string =>
@@ -12,15 +12,15 @@ const message = (error: unknown): string =>
 
 export function useAdmin() {
   const { adoptCatalog } = useLibrary();
-  /** undefined while loading, null when no keys are saved. */
-  const [keys, setKeys] = useState<AdminKeys | null | undefined>(undefined);
+  /** undefined while loading, null when no token is saved. */
+  const [token, setToken] = useState<string | null | undefined>(undefined);
   const [picked, setPicked] = useState<PickedPdf | null>(null);
   const [busy, setBusy] = useState(false);
   const [ratio, setRatio] = useState(0);
   const [status, setStatus] = useState('');
 
   useEffect(() => {
-    loadAdminKeys().then(setKeys, () => setKeys(null));
+    loadToken().then(setToken, () => setToken(null));
   }, []);
 
   const run = async (work: () => Promise<void>) => {
@@ -36,28 +36,23 @@ export function useAdmin() {
   };
 
   return {
-    keys,
+    token,
     picked,
     busy,
     ratio,
     status,
-    /** Saves only after both keys have been accepted. */
-    connect: (input: AdminKeys) =>
+    /** Saves only after GitHub has accepted the token. */
+    connect: (input: string) =>
       run(async () => {
-        const next = {
-          b2KeyId: input.b2KeyId.trim(),
-          b2Key: input.b2Key.trim(),
-          githubToken: input.githubToken.trim(),
-        };
-        await authorizeB2(next.b2KeyId, next.b2Key);
-        await readRemoteCatalog(next.githubToken);
-        await saveAdminKeys(next);
-        setKeys(next);
+        const next = input.trim();
+        await readRemoteCatalog(next);
+        await saveToken(next);
+        setToken(next);
       }),
     disconnect: () =>
       run(async () => {
-        await clearAdminKeys();
-        setKeys(null);
+        await clearToken();
+        setToken(null);
       }),
     pick: () =>
       run(async () => {
@@ -68,23 +63,17 @@ export function useAdmin() {
       run(async () => {
         const invalid = formError(form);
         if (invalid) throw new Error(invalid);
-        if (!keys || !picked) throw new Error('PDF ဖိုင် ရွေးပါ။');
+        if (!token || !picked) throw new Error('PDF ဖိုင် ရွေးပါ။');
         const id = existingId ?? `law-${Date.now().toString(36)}`;
-        // Both sign-ins are checked before any bytes are sent.
-        const session = await authorizeB2(keys.b2KeyId, keys.b2Key);
-        await readRemoteCatalog(keys.githubToken);
-        const fileName = `laws/${id}-${picked.md5.slice(0, 8)}.pdf`;
+        // The token is checked before any bytes are sent.
+        await readRemoteCatalog(token);
         setRatio(0);
-        await uploadToB2(session, fileName, picked.file, picked.sha1, setRatio);
-        const url = publicFileUrl(session.downloadUrl, session.bucketName, fileName);
-        if (!(await isPubliclyReadable(url))) {
-          throw new Error('ဖိုင်ကို ဖတ်၍မရပါ။ B2 bucket ကို Public ထားပါ။');
-        }
+        const url = await uploadPdfAsset(token, `${id}-${Date.now()}.pdf`, picked.file, setRatio);
         const pdf = { url, sizeBytes: picked.sizeBytes, md5: picked.md5 };
         for (let attempt = 0; attempt < 2; attempt += 1) {
-          const { document, sha } = await readRemoteCatalog(keys.githubToken);
+          const { document, sha } = await readRemoteCatalog(token);
           const next = upsertLaw(document, id, form, pdf, new Date().toISOString());
-          if (await writeRemoteCatalog(keys.githubToken, next, sha, `Publish law ${id}`)) {
+          if (await writeRemoteCatalog(token, next, sha, `Publish law ${id}`)) {
             await adoptCatalog(next);
             setPicked(null);
             setStatus('တင်ပြီးပါပြီ။ အခြားဖုန်းများတွင် ၅ မိနစ်ခန့်အတွင်း ပေါ်ပါမည်။');

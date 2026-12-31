@@ -2,7 +2,7 @@ import { parseCatalog, resolvePdfUrl } from '../src/domain/catalog';
 import { downloadStatus, emptyUserData, isDownloadValid, upsertBookmark } from '../src/domain/library';
 import { filterLaws } from '../src/domain/search';
 import { parseUserData } from '../src/domain/userData';
-import { formError, publicFileUrl, upsertLaw } from '../src/domain/upload';
+import { formError, upsertLaw } from '../src/domain/upload';
 import bundled from '../content/catalog.json';
 
 const base = 'https://example.com/content/catalog.json';
@@ -76,9 +76,8 @@ test('publishing adds or replaces one law and keeps the others', () => {
   expect(() => upsertLaw({}, 'a', form, pdf, 'now')).toThrow();
 });
 
-test('validates the upload form and builds public links', () => {
+test('validates the upload form', () => {
   expect(formError(form)).toBeNull();
   expect(formError({ ...form, year: '16' })).not.toBeNull();
   expect(formError({ ...form, titleMm: ' ' })).not.toBeNull();
-  expect(publicFileUrl('https://h', 'b', 'laws/a b.pdf')).toBe('https://h/file/b/laws/a%20b.pdf');
 });
