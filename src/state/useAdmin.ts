@@ -64,8 +64,10 @@ export function useAdmin() {
         if (invalid) throw new AppError(invalid);
         if (!token || !picked) throw new AppError('PDF ဖိုင် ရွေးပါ။');
         const id = existingId ?? `law-${Date.now().toString(36)}`;
-        // The token is checked before any bytes are sent.
-        await readRemoteCatalog(token);
+        // Token and write permission are checked before any bytes are sent. Writing the
+        // first catalog also gives an empty repository the commit that a release needs.
+        const start = await readRemoteCatalog(token);
+        if (start.sha === null) await writeRemoteCatalog(token, start.document, null, 'Create law catalog');
         setRatio(0);
         const url = await uploadPdfAsset(token, `${id}-${Date.now()}.pdf`, picked.file, setRatio);
         const pdf = { url, sizeBytes: picked.sizeBytes, md5: picked.md5 };
