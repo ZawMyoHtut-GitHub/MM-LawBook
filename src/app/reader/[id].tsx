@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Pdf from 'react-native-pdf';
 
 import { toMyanmarDigits } from '../../domain/format';
@@ -75,13 +74,8 @@ export default function Reader() {
         </AppText>
       </View>
 
-      <Modal
-        visible={note !== null}
-        transparent
-        statusBarTranslucent
-        navigationBarTranslucent
-        animationType="fade" onRequestClose={() => setNote(null)}>
-        <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
+      <Modal visible={note !== null} transparent animationType="fade" onRequestClose={() => setNote(null)}>
+        <View style={styles.backdrop}>
           <View style={[styles.sheet, { backgroundColor: theme.card }]}>
             <AppText bold>စာမျက်နှာ {toMyanmarDigits(page)} မှတ်ရန်</AppText>
             <TextInput
@@ -103,7 +97,7 @@ export default function Reader() {
             />
             <Button label="ပိတ်မည်" icon="close" variant="outline" onPress={() => setNote(null)} />
           </View>
-        </KeyboardAvoidingView>
+        </View>
       </Modal>
     </View>
   );

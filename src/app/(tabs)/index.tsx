@@ -73,7 +73,7 @@ export default function Home() {
         <AppText size="heading" bold style={styles.section}>
           ဥပဒေများ
         </AppText>
-        {newest.length === 0 ? <EmptyState icon="library-outline" message="ဥပဒေ မရှိသေးပါ။ ဆက်တင်တွင် token ထည့်ထားပြီး အောက်သို့ဆွဲ၍ စစ်ပါ။" /> : null}
+        {newest.length === 0 ? <EmptyState icon="library-outline" message="ဥပဒေ မတင်ရသေးပါ။" /> : null}
         {newest.map((law) => (
           <LawCard key={law.id} law={law} />
         ))}

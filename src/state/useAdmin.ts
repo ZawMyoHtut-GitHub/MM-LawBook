@@ -4,9 +4,11 @@ import { clearToken, loadToken, saveToken } from '../data/adminStore';
 import { checkToken, readRemoteCatalog, writeRemoteCatalog } from '../data/githubCatalog';
 import { uploadPdfAsset } from '../data/githubRelease';
 import { type PickedPdf, pickPdf } from '../data/pdfPicker';
-import { AppError, userMessage } from '../domain/errors';
 import { formError, type UploadForm, upsertLaw } from '../domain/upload';
 import { useLibrary } from './LibraryProvider';
+
+const message = (error: unknown): string =>
+  error instanceof Error ? error.message : 'မအောင်မြင်ပါ။ အင်တာနက် စစ်ပြီး ထပ်ကြိုးစားပါ။';
 
 export function useAdmin() {
   const { adoptCatalog } = useLibrary();
@@ -27,7 +29,7 @@ export function useAdmin() {
     try {
       await work();
     } catch (error) {
-      setStatus(userMessage(error));
+      setStatus(message(error));
     } finally {
       setBusy(false);
     }
@@ -43,7 +45,7 @@ export function useAdmin() {
     connect: (input: string) =>
       run(async () => {
         const next = input.trim();
-        if (!next) throw new AppError('Token ထည့်ပါ။');
+        if (!next) throw new Error('Token ထည့်ပါ။');
         await checkToken(next);
         await saveToken(next);
         setToken(next);
@@ -61,8 +63,8 @@ export function useAdmin() {
     publish: (form: UploadForm, existingId: string | null, done: () => void) =>
       run(async () => {
         const invalid = formError(form);
-        if (invalid) throw new AppError(invalid);
-        if (!token || !picked) throw new AppError('PDF ဖိုင် ရွေးပါ။');
+        if (invalid) throw new Error(invalid);
+        if (!token || !picked) throw new Error('PDF ဖိုင် ရွေးပါ။');
         const id = existingId ?? `law-${Date.now().toString(36)}`;
         // The token is checked before any bytes are sent.
         await readRemoteCatalog(token);
@@ -80,7 +82,7 @@ export function useAdmin() {
             return;
           }
         }
-        throw new AppError('စာရင်းကို တစ်ပြိုင်နက် ပြင်နေသဖြင့် မသိမ်းနိုင်ပါ။ ထပ်ကြိုးစားပါ။');
+        throw new Error('စာရင်းကို တစ်ပြိုင်နက် ပြင်နေသဖြင့် မသိမ်းနိုင်ပါ။ ထပ်ကြိုးစားပါ။');
       }),
   };
 }

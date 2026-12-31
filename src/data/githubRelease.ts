@@ -1,6 +1,5 @@
 import { type File, UploadType } from 'expo-file-system';
 
-import { AppError } from '../domain/errors';
 import { isPositiveInt, isRecord, isText } from '../domain/guards';
 import { LAWS_REPO } from './config';
 
@@ -21,12 +20,12 @@ async function releaseId(token: string): Promise<number> {
   }
   const json: unknown = response.ok ? await response.json() : null;
   if (!isRecord(json) || !isPositiveInt(json.id)) {
-    throw new AppError('ဖိုင်တင်ခွင့် မရှိပါ။ Token တွင် Contents: Read and write ခွင့် ရှိရပါမည်။');
+    throw new Error(`GitHub Release မဖွင့်နိုင်ပါ (${response.status})။ Token တွင် Contents: Read and write ခွင့် ရှိရပါမည်။`);
   }
   return json.id;
 }
 
-/** Uploads one PDF and returns its download address. */
+/** Uploads one PDF and returns its public download link. */
 export async function uploadPdfAsset(
   token: string,
   fileName: string,
@@ -44,9 +43,8 @@ export async function uploadPdfAsset(
     },
   );
   const json: unknown = result.status === 201 ? JSON.parse(result.body) : null;
-  if (!isRecord(json) || !isText(json.url)) {
-    throw new AppError('PDF တင်၍ မရပါ။ ထပ်ကြိုးစားပါ။');
+  if (!isRecord(json) || !isText(json.browser_download_url)) {
+    throw new Error(`PDF တင်၍ မရပါ (${result.status})။`);
   }
-  // The API address also works for private repositories.
-  return json.url;
+  return json.browser_download_url;
 }

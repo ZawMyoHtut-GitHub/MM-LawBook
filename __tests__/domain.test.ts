@@ -3,7 +3,6 @@ import { downloadStatus, emptyUserData, isDownloadValid, upsertBookmark } from '
 import { filterLaws } from '../src/domain/search';
 import { parseUserData } from '../src/domain/userData';
 import { formError, upsertLaw } from '../src/domain/upload';
-import { AppError, userMessage } from '../src/domain/errors';
 import bundled from '../content/catalog.json';
 
 const base = 'https://example.com/content/catalog.json';
@@ -81,11 +80,4 @@ test('validates the upload form', () => {
   expect(formError(form)).toBeNull();
   expect(formError({ ...form, year: '16' })).not.toBeNull();
   expect(formError({ ...form, titleMm: ' ' })).not.toBeNull();
-});
-
-test('never shows paths or addresses from technical errors', () => {
-  const shown = userMessage(new Error('Unable to download https://api.github.com/x to file:///data/a.pdf: 404'));
-  expect(shown).toBe('ဖိုင် မတွေ့ပါ။');
-  expect(userMessage(new Error('open failed /data/user/0/a.pdf'))).not.toContain('/');
-  expect(userMessage(new AppError('စာ'))).toBe('စာ');
 });

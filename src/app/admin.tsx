@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import type { UploadForm } from '../domain/upload';
 import { useLibrary } from '../state/LibraryProvider';
@@ -54,7 +53,7 @@ export default function Admin() {
   if (token === undefined) return null;
 
   return (
-    <KeyboardAwareScrollView bottomOffset={40} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       {token === null ? (
         <AppText muted>ဥပဒေတင်ရန် ဆက်တင်တွင် GitHub token အရင်ထည့်ပါ။</AppText>
       ) : (
@@ -125,7 +124,7 @@ export default function Admin() {
           </View>
         </>
       ) : null}
-    </KeyboardAwareScrollView>
+    </ScrollView>
   );
 }
 

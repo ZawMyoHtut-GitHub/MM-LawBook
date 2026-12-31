@@ -14,12 +14,10 @@ GitHub → **Actions** → **Android APK** → နောက်ဆုံး run �
 (Debug key ဖြင့် sign ထားသဖြင့် စမ်းသပ်ရန်သာ။ Play Store တင်ရန် ကိုယ်ပိုင် key လိုသည်။)
 
 ## App ထဲမှ ဥပဒေတင်ရန် (Admin)
-PDF နှင့် စာရင်းကို repo `dlugyi/lawpdf` (public/private) တွင် သိမ်းပါသည် (`src/data/config.ts`)။
+PDF နှင့် စာရင်းကို public repo `dlugyi/lawpdf` တွင် သိမ်းပါသည် (`src/data/config.ts`)။
 1. ထို account ၌ Fine-grained token လုပ်ပါ - repo `lawpdf` တစ်ခုတည်း, **Contents: Read and write**
 2. App → **ဆက်တင်** → token ထည့်ပြီး **သိမ်းမည်**
 3. **ဥပဒေ တင်ရန်** → PDF ရွေး (25 MB အထိ) → အချက်အလက်ဖြည့် → **တင်မည်**
-
-Private repo ဖြစ်လျှင် ဒေါင်းမည့်ဖုန်းတိုင်း token ထည့်ရပါမည်။ စာဖတ်သူအတွက် **Contents: Read-only** token သာ ပေးပါ။
 
 ဖုန်းပျောက်လျှင် token ကို ချက်ချင်း ဖျက်ပါ။
 
