@@ -44,4 +44,4 @@
 - `src/data` – network, files, device storage
 - `src/state` – use cases exposed to the UI
 - `src/ui`, `src/app` – presentation and routes
-- `content` – published catalog and PDFs
+- `content` – empty starter catalog bundled in the app (published data lives in `dlugyi/lawpdf`)

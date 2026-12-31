@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { clearToken, loadToken, saveToken } from '../data/adminStore';
-import { readRemoteCatalog, writeRemoteCatalog } from '../data/githubCatalog';
+import { checkToken, readRemoteCatalog, writeRemoteCatalog } from '../data/githubCatalog';
 import { uploadPdfAsset } from '../data/githubRelease';
 import { type PickedPdf, pickPdf } from '../data/pdfPicker';
 import { formError, type UploadForm, upsertLaw } from '../domain/upload';
@@ -45,7 +45,8 @@ export function useAdmin() {
     connect: (input: string) =>
       run(async () => {
         const next = input.trim();
-        await readRemoteCatalog(next);
+        if (!next) throw new Error('Token ထည့်ပါ။');
+        await checkToken(next);
         await saveToken(next);
         setToken(next);
       }),

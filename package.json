@@ -44,8 +44,7 @@
     "ios": "expo run:ios",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "jest",
-    "add-law": "node scripts/add-law.mjs"
+    "test": "jest"
   },
   "private": true,
   "jest": {

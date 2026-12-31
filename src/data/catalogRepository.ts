@@ -24,6 +24,8 @@ export async function fetchCatalog(): Promise<Catalog> {
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
     const response = await fetch(CATALOG_URL, { signal: controller.signal, headers: { 'Cache-Control': 'no-cache' } });
+    // Nothing has been published yet: keep what the device already has.
+    if (response.status === 404) return await loadLocalCatalog();
     if (!response.ok) throw new Error(`Catalog request failed: ${response.status}`);
     const json: unknown = await response.json();
     const catalog = parseCatalog(json, CATALOG_URL);

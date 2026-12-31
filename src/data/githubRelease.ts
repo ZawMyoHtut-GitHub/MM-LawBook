@@ -1,21 +1,21 @@
 import { type File, UploadType } from 'expo-file-system';
 
 import { isPositiveInt, isRecord, isText } from '../domain/guards';
+import { LAWS_REPO } from './config';
 
-const REPO = 'ZawMyoHtut-GitHub/MM-LawBook';
 const TAG = 'laws';
 
 const headers = (token: string) => ({ Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' });
 
 /** All PDFs are kept as files of one release, which is created on first use. */
 async function releaseId(token: string): Promise<number> {
-  const base = `https://api.github.com/repos/${REPO}/releases`;
+  const base = `https://api.github.com/repos/${LAWS_REPO}/releases`;
   let response = await fetch(`${base}/tags/${TAG}`, { headers: headers(token) });
   if (response.status === 404) {
     response = await fetch(base, {
       method: 'POST',
       headers: headers(token),
-      body: JSON.stringify({ tag_name: TAG, name: 'Law PDFs', target_commitish: 'main' }),
+      body: JSON.stringify({ tag_name: TAG, name: 'Law PDFs' }),
     });
   }
   const json: unknown = response.ok ? await response.json() : null;
@@ -34,7 +34,7 @@ export async function uploadPdfAsset(
 ): Promise<string> {
   const id = await releaseId(token);
   const result = await file.upload(
-    `https://uploads.github.com/repos/${REPO}/releases/${id}/assets?name=${encodeURIComponent(fileName)}`,
+    `https://uploads.github.com/repos/${LAWS_REPO}/releases/${id}/assets?name=${encodeURIComponent(fileName)}`,
     {
       httpMethod: 'POST',
       uploadType: UploadType.BINARY_CONTENT,

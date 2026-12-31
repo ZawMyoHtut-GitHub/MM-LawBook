@@ -8,6 +8,7 @@ import { toMyanmarDigits } from '../../domain/format';
 import { recentLawIds } from '../../domain/library';
 import { useLibrary } from '../../state/LibraryProvider';
 import { AppText } from '../../ui/components/AppText';
+import { EmptyState } from '../../ui/components/EmptyState';
 import { LawCard } from '../../ui/components/LawCard';
 import { useTheme } from '../../ui/theme';
 
@@ -72,6 +73,7 @@ export default function Home() {
         <AppText size="heading" bold style={styles.section}>
           ဥပဒေများ
         </AppText>
+        {newest.length === 0 ? <EmptyState icon="library-outline" message="ဥပဒေ မတင်ရသေးပါ။" /> : null}
         {newest.map((law) => (
           <LawCard key={law.id} law={law} />
         ))}
