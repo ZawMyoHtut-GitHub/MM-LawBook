@@ -34,6 +34,10 @@
   - `npm run lint`
   - `npm test`
 
+## Versioning
+- Every change to the app bumps the version: PATCH for fixes, MINOR for new features, MAJOR for breaking changes (data or catalog format, removed features, reinstall needed).
+- Keep `app.json`, `package.json` and `package-lock.json` in step, raise `android.versionCode` by 1, and add a `CHANGELOG.md` entry.
+
 ## Handoff (Required)
 - Summary of changes & file list (created/modified/deleted)
 - Exact verification commands run & actual results (state what was NOT run)
