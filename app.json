@@ -26,7 +26,15 @@
       "expo-sharing",
       "@config-plugins/react-native-blob-util",
       "@config-plugins/react-native-pdf",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#14264A",
+          "imageWidth": 200
+        }
+      ]
     ],
     "scheme": "mmlawbook"
   }

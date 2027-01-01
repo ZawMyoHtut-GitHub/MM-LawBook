@@ -1,4 +1,4 @@
-import type { Bookmark, DownloadRecord, Law, Progress, UserData } from './types';
+import type { Bookmark, Catalog, DownloadRecord, Law, Progress, UserData } from './types';
 
 export const emptyUserData = (): UserData => ({
   schemaVersion: 1,
@@ -50,4 +50,12 @@ export function recentLawIds(data: UserData, limit: number): string[] {
 
 export function totalDownloadedBytes(data: UserData): number {
   return Object.values(data.downloads).reduce((sum, record) => sum + record.sizeBytes, 0);
+}
+
+/** Laws that appeared or got a newer file since the previous list and are not on the device yet. */
+export function newLaws(previous: Catalog, next: Catalog, downloads: UserData['downloads']): Law[] {
+  const known = new Map(previous.laws.map((law) => [law.id, law.version]));
+  return next.laws.filter(
+    (law) => law.version > (known.get(law.id) ?? 0) && downloadStatus(law, downloads[law.id]) !== 'downloaded',
+  );
 }

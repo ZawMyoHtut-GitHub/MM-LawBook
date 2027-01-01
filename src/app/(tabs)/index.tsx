@@ -20,7 +20,7 @@ export default function Home() {
   const newest = [...catalog.laws].sort((a, b) => b.year - a.year).slice(0, 5);
 
   return (
-    <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
+    <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh(true)} />}>
       <LinearGradient colors={theme.hero} style={[styles.hero, { paddingTop: insets.top + 20 }]}>
         <AppText size="title" bold color="#FFFFFF">
           မြန်မာ ဥပဒေစာအုပ်
@@ -38,7 +38,9 @@ export default function Home() {
         {offline ? (
           <View style={[styles.notice, { backgroundColor: theme.accentSoft }]}>
             <Ionicons name="cloud-offline" size={18} color={theme.accent} />
-            <AppText size="small">စာရင်းအသစ် မရယူနိုင်ပါ။ သိမ်းထားသည်များကို ဖတ်နိုင်ပါသည်။</AppText>
+            <AppText size="small" style={styles.noticeText}>
+              စာရင်းအသစ် မရယူနိုင်ပါ။ သိမ်းထားသည်များကို ဖတ်နိုင်ပါသည်။
+            </AppText>
           </View>
         ) : null}
 
@@ -96,6 +98,7 @@ const styles = StyleSheet.create({
   },
   content: { padding: 16 },
   notice: { flexDirection: 'row', gap: 8, alignItems: 'center', padding: 12, borderRadius: 14 },
+  noticeText: { flex: 1 },
   section: { marginTop: 14, marginBottom: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: { width: '22.8%', alignItems: 'center', gap: 4, paddingVertical: 12, borderRadius: 16, borderWidth: 1 },

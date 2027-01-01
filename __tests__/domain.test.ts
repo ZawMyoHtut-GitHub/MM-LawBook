@@ -1,5 +1,5 @@
 import { parseCatalog, resolvePdfUrl } from '../src/domain/catalog';
-import { downloadStatus, emptyUserData, isDownloadValid, upsertBookmark } from '../src/domain/library';
+import { downloadStatus, emptyUserData, isDownloadValid, newLaws, upsertBookmark } from '../src/domain/library';
 import { filterLaws } from '../src/domain/search';
 import { parseUserData } from '../src/domain/userData';
 import { formError, upsertLaw } from '../src/domain/upload';
@@ -88,4 +88,13 @@ test('never shows paths or addresses from technical errors', () => {
   expect(shown).toBe('ဖိုင် မတွေ့ပါ။');
   expect(userMessage(new Error('open failed /data/user/0/a.pdf'))).not.toContain('/');
   expect(userMessage(new AppError('စာ'))).toBe('စာ');
+});
+
+test('offers only new or updated laws that are not on the device', () => {
+  const previous = parseCatalog(doc([{ ...entry, version: 1 }]), base);
+  const next = parseCatalog(doc([entry, { ...entry, id: 'b' }]), base);
+  expect(newLaws(previous, next, {}).map((l) => l.id)).toEqual(['a', 'b']);
+  expect(newLaws(next, next, {})).toEqual([]);
+  const record = { version: 2, sizeBytes: 10, md5: entry.md5, downloadedAt: 'd' };
+  expect(newLaws(previous, next, { a: record }).map((l) => l.id)).toEqual(['b']);
 });

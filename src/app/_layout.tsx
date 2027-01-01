@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { LibraryProvider } from '../state/LibraryProvider';
+import { FeedbackHost } from '../ui/components/FeedbackHost';
 import { useTheme } from '../ui/theme';
 
 function Navigator() {
@@ -22,6 +23,7 @@ function Navigator() {
         <Stack.Screen name="reader/[id]" options={{ title: '' }} />
         <Stack.Screen name="admin" options={{ title: 'ဥပဒေ တင်ရန်' }} />
       </Stack>
+      <FeedbackHost />
     </>
   );
 }

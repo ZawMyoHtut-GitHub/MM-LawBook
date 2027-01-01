@@ -6,7 +6,7 @@ import { AppText } from './AppText';
 
 type Props = {
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon?: keyof typeof Ionicons.glyphMap;
   onPress: () => void;
   variant?: 'filled' | 'outline' | 'danger';
 };
@@ -24,7 +24,7 @@ export function Button({ label, icon, onPress, variant = 'filled' }: Props) {
         styles.button,
         { backgroundColor: filled ? tint : 'transparent', borderColor: tint, opacity: pressed ? 0.7 : 1 },
       ]}>
-      <Ionicons name={icon} size={18} color={content} />
+      {icon ? <Ionicons name={icon} size={18} color={content} /> : null}
       <AppText bold color={content}>
         {label}
       </AppText>

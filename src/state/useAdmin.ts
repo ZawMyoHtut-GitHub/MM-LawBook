@@ -6,6 +6,7 @@ import { uploadPdfAsset } from '../data/githubRelease';
 import { type PickedPdf, pickPdf } from '../data/pdfPicker';
 import { AppError, userMessage } from '../domain/errors';
 import { formError, type UploadForm, upsertLaw } from '../domain/upload';
+import { showToast } from './feedback';
 import { useLibrary } from './LibraryProvider';
 
 export function useAdmin() {
@@ -47,11 +48,13 @@ export function useAdmin() {
         await checkToken(next);
         await saveToken(next);
         setToken(next);
+        showToast('Token သိမ်းပြီးပါပြီ');
       }),
     disconnect: () =>
       run(async () => {
         await clearToken();
         setToken(null);
+        showToast('Token ဖျက်ပြီးပါပြီ');
       }),
     pick: () =>
       run(async () => {
@@ -79,6 +82,7 @@ export function useAdmin() {
             setPicked(null);
             setStatus('တင်ပြီးပါပြီ။ အခြားဖုန်းများတွင် ၅ မိနစ်ခန့်အတွင်း ပေါ်ပါမည်။');
             done();
+            showToast('ဥပဒေ တင်ပြီးပါပြီ');
             return;
           }
         }

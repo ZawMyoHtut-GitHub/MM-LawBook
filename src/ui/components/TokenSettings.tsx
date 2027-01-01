@@ -45,7 +45,7 @@ export function TokenSettings() {
             label={busy ? 'စစ်ဆေးနေသည်…' : 'သိမ်းမည်'}
             icon="key"
             onPress={() => {
-              if (!busy) void connect(input).then(refresh);
+              if (!busy) void connect(input).then(() => refresh());
             }}
           />
         </>
